@@ -1,0 +1,12 @@
+{"sample_offset": 0, "sample_count": 2400, "batch_start_wall_ms": 1000300, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 2400, "sample_count": 2400, "batch_start_wall_ms": 1000450, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 4800, "sample_count": 2400, "batch_start_wall_ms": 1000600, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 7200, "sample_count": 2400, "batch_start_wall_ms": 1000750, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 9600, "sample_count": 2400, "batch_start_wall_ms": 1000900, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 12000, "sample_count": 2400, "batch_start_wall_ms": 1001050, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 14400, "sample_count": 2400, "batch_start_wall_ms": 1001200, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 16800, "sample_count": 2400, "batch_start_wall_ms": 1001350, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 19200, "sample_count": 2400, "batch_start_wall_ms": 1001500, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 21600, "sample_count": 2400, "batch_start_wall_ms": 1001650, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 24000, "sample_count": 2400, "batch_start_wall_ms": 1001800, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}
+{"sample_offset": 26400, "sample_count": 2400, "batch_start_wall_ms": 1001950, "duration_ms": 150.0, "participant_id": "", "audio_level": 0.0, "gap_ms": 0.0, "track_id": "33333333-3333-4333-8333-333333333333"}

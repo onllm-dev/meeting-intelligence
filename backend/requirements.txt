@@ -1,0 +1,16 @@
+# Meeting Intelligence backend (M0-M8). ASR stays local; cloud vision and notes
+# use plain stdlib HTTP, so there is no provider SDK dependency.
+# The ASR and VAD runtime is pinned separately in requirements-asr.txt.
+# 0.115.14 is the 0.115 patch line that accepts starlette 0.40 and newer.
+fastapi==0.115.14
+starlette>=0.40,<0.42
+uvicorn[standard]>=0.30
+pydantic>=2.8
+numpy>=1.26
+Pillow>=10.0
+# M8 sharing: AES-256-GCM container and multipart .mtg uploads.
+cryptography>=42.0
+python-multipart>=0.0.9
+# Loads the repo-root .env at startup. A small built-in parser is used when
+# this package is absent, so the app still starts.
+python-dotenv>=1.0.0

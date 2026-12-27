@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ollie CLI wrapper. Keeps the venv and working directory local to the project.
+set -e
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$DIR/.venv/bin/python" -m ollie_bot.cli "$@"

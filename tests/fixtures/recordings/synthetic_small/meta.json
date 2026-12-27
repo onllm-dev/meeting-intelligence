@@ -1,0 +1,21 @@
+{
+ "meeting_url": "https://meet.google.com/abc-defg-hij",
+ "meeting_code": "abc-defg-hij",
+ "bot_name": "Ollie",
+ "started_at": "2026-10-30T00:00:00+00:00",
+ "state": "leave_requested",
+ "leave_reason": "meeting_ended",
+ "ended_at": "2026-10-30T00:00:03+00:00",
+ "joined_duration_s": 3.0,
+ "participants": {
+  "spaces/synthetic/devices/100": "Ollie",
+  "spaces/synthetic/devices/101": "Tushar",
+  "spaces/synthetic/devices/102": "Sakshi"
+ },
+ "counts": {
+  "audio_chunks": 12,
+  "audio_attribution_batches": 36,
+  "frames": 3,
+  "participants_joined": 3
+ }
+}

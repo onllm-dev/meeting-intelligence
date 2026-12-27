@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ollie capture selftest</title>
+<style>
+  body { font: 14px/1.4 ui-monospace, Menlo, monospace; margin: 20px; background: #111; color: #ddd; }
+  #status { white-space: pre-wrap; }
+  canvas { width: 480px; height: 270px; border: 1px solid #333; margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Ollie capture selftest</h1>
+<p>Two synthetic participants (880 Hz and 1320 Hz beeps on separate carriers)
+and a changing 1080p canvas screenshare, sent through the same
+MediaStreamTrackProcessor, Worker audio path, OffscreenCanvas JPEG path, and
+binary websocket path the Meet bot uses.</p>
+<div id="status">starting</div>
+<canvas id="preview" width="1920" height="1080"></canvas>
+<script src="/selftest.js"></script>
+</body>
+</html>

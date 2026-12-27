@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only
+
+  WebRTC loopback for the Ollie camera tile.
+
+  Loads the real payload (ollie_tile.js and virtual_devices.js), takes the
+  camera track exactly as Meet does, sends it through two RTCPeerConnections
+  in this page, and renders the received video into a canvas. window.__run()
+  settles for a few seconds, then reports PSNR and gradient energy of the
+  received frame against the source frame, plus the received frame size.
+
+  Driven by scripts/tile_loopback.py. No network, no Meet.
+-->
+<html>
+<head><meta charset="utf-8"><title>Ollie tile loopback</title></head>
+<body>
+<canvas id="source" width="1280" height="720"></canvas>
+<canvas id="received" width="1280" height="720"></canvas>
+<script src="/ollie_bot/payload/ollie_tile.js"></script>
+<script src="/ollie_bot/payload/virtual_devices.js"></script>
+<script>
+"use strict";
+
+function grab(canvas) {
+  const ctx = canvas.getContext("2d", {alpha: false});
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+// Mean absolute Laplacian over the luma plane: higher is sharper.
+function gradientEnergy(image) {
+  const {data, width, height} = image;
+  let sum = 0, n = 0;
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const i = (y * width + x) * 4;
+      const l = (p) => 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+      const c = l(i);
+      const lap = 4 * c - l(i - 4) - l(i + 4) - l(i - width * 4) - l(i + width * 4);
+      sum += Math.abs(lap);
+      n += 1;
+    }
+  }
+  return n ? sum / n : 0;
+}
+
+function psnr(a, b) {
+  const {data: da} = a, {data: db} = b;
+  let se = 0, n = 0;
+  for (let i = 0; i < da.length; i += 4) {
+    for (let c = 0; c < 3; c++) {
+      const d = da[i + c] - db[i + c];
+      se += d * d;
+      n += 1;
+    }
+  }
+  const mse = se / n;
+  return mse === 0 ? 99 : 10 * Math.log10((255 * 255) / mse);
+}
+
+function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+async function run(settleMs, maxBitrate) {
+  const source = document.getElementById("source");
+  const received = document.getElementById("received");
+  // The bot advances the meeting clock once a second; the tile redraws on
+  // that change, which is what produces frames at rest.
+  let seconds = 0;
+  const clock = setInterval(() => {
+    seconds += 1;
+    window.ollieTile.tick(seconds, {bookmarks: 1, actions: 0});
+  }, 1000);
+  const stream = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
+  const track = stream.getVideoTracks()[0];
+  const settings = track.getSettings ? track.getSettings() : {};
+  // The source frame is the local track rendered into a video element, which
+  // is exactly what the encoder is fed and works for any payload version.
+  const localVideo = document.createElement("video");
+  localVideo.muted = true;
+  localVideo.playsInline = true;
+  localVideo.srcObject = stream;
+  await localVideo.play();
+
+  const pc1 = new RTCPeerConnection();
+  const pc2 = new RTCPeerConnection();
+  // Buffer candidates until the far side has a remote description, otherwise
+  // addIceCandidate rejects and the connection never leaves "new".
+  const pending = {pc1: [], pc2: []};
+  const flush = (pc, list) => {
+    for (const c of list.splice(0)) pc.addIceCandidate(c).catch(() => {});
+  };
+  pc1.onicecandidate = (e) => {
+    if (!e.candidate) return;
+    if (pc2.remoteDescription) pc2.addIceCandidate(e.candidate).catch(() => {});
+    else pending.pc2.push(e.candidate);
+  };
+  pc2.onicecandidate = (e) => {
+    if (!e.candidate) return;
+    if (pc1.remoteDescription) pc1.addIceCandidate(e.candidate).catch(() => {});
+    else pending.pc1.push(e.candidate);
+  };
+  const remote = new MediaStream();
+  pc2.ontrack = (e) => { remote.addTrack(e.track); };
+  const sender = pc1.addTrack(track, stream);
+  // Meet gives a camera tile a modest bitrate. Cap it here so the encoder has
+  // to trade resolution against quality, which is the real-world condition.
+  if (maxBitrate) {
+    try {
+      const params = sender.getParameters();
+      if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+      params.encodings[0].maxBitrate = maxBitrate;
+      await sender.setParameters(params);
+    } catch (error) { /* keep the default */ }
+  }
+  await pc1.setLocalDescription(await pc1.createOffer());
+  await pc2.setRemoteDescription(pc1.localDescription);
+  flush(pc2, pending.pc2);
+  await pc2.setLocalDescription(await pc2.createAnswer());
+  await pc1.setRemoteDescription(pc2.localDescription);
+  flush(pc1, pending.pc1);
+
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.srcObject = remote;
+  await video.play();
+
+  // Let the encoder settle at rest, then sample the last frame.
+  await wait(settleMs);
+
+  const rctx = received.getContext("2d", {alpha: false});
+  received.width = video.videoWidth || received.width;
+  received.height = video.videoHeight || received.height;
+  rctx.drawImage(video, 0, 0, received.width, received.height);
+  // Compare at a common display size: the tile as Meet shows it in a call,
+  // so a 360p source is upscaled exactly as the viewer saw it.
+  const DISPLAY_W = 640, DISPLAY_H = 360;
+  source.width = DISPLAY_W;
+  source.height = DISPLAY_H;
+  source.getContext("2d", {alpha: false}).drawImage(localVideo, 0, 0, DISPLAY_W, DISPLAY_H);
+  const shown = document.createElement("canvas");
+  shown.width = DISPLAY_W;
+  shown.height = DISPLAY_H;
+  shown.getContext("2d", {alpha: false}).drawImage(received, 0, 0, DISPLAY_W, DISPLAY_H);
+  const src = grab(source);
+  const got = grab(shown);
+
+  // Transient: change the tile, then sample after the 400 ms morph has
+  // finished but before the next clock tick. This is where a burst of frames
+  // lets the encoder refine before the next change.
+  window.ollieTile.setState({kind: "bookmark", time: "12:34", by: "Priya"});
+  await wait(700);
+  rctx.drawImage(video, 0, 0, received.width, received.height);
+  shown.getContext("2d", {alpha: false}).drawImage(received, 0, 0, DISPLAY_W, DISPLAY_H);
+  source.getContext("2d", {alpha: false}).drawImage(localVideo, 0, 0, DISPLAY_W, DISPLAY_H);
+  const transientPsnr = psnr(grab(source), grab(shown));
+
+  const stats = await pc1.getStats();
+  let outbound = null;
+  stats.forEach((row) => {
+    if (row.type === "outbound-rtp" && row.kind === "video") outbound = row;
+  });
+  let degradation = null;
+  try {
+    const p = sender.getParameters();
+    degradation = p.degradationPreference || null;
+  } catch (error) { /* ignore */ }
+  clearInterval(clock);
+
+  return {
+    source: {width: localVideo.videoWidth, height: localVideo.videoHeight},
+    received: {width: video.videoWidth, height: video.videoHeight},
+    display: {width: DISPLAY_W, height: DISPLAY_H},
+    settings,
+    contentHint: track.contentHint || null,
+    degradation,
+    psnr: psnr(src, got),
+    transient_psnr: transientPsnr,
+    source_gradient: gradientEnergy(src),
+    received_gradient: gradientEnergy(got),
+    frames_encoded: outbound ? outbound.framesEncoded : null,
+    bytes_sent: outbound ? outbound.bytesSent : null,
+    quality_limitation: outbound ? outbound.qualityLimitationReason : null,
+  };
+}
+
+window.__run = (settleMs, maxBitrate) => run(settleMs || 5000, maxBitrate || 0);
+</script>
+</body>
+</html>

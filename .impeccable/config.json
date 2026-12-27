@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-10-31T22:48:24.604Z",
+        "reason": "The owner chose to keep the existing app style for M6 on 2026-10-31; Inter predates this session"
+      }
+    ]
+  }
+}

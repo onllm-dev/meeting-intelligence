@@ -1,0 +1,14 @@
+{"ts": "2026-10-30T00:00:00.000Z", "ts_ms": 1000000, "type": "meeting_joined", "meeting_code": "abc-defg-hij"}
+{"ts": "2026-10-30T00:00:01.000Z", "ts_ms": 1000100, "type": "participant_join", "participant_id": "spaces/synthetic/devices/101", "name": "Tushar"}
+{"ts": "2026-10-30T00:00:01.100Z", "ts_ms": 1000200, "type": "participant_join", "participant_id": "spaces/synthetic/devices/102", "name": "Sakshi"}
+{"ts": "2026-10-30T00:00:01.200Z", "ts_ms": 1000300, "type": "participant_join", "participant_id": "spaces/synthetic/devices/100", "name": "Ollie"}
+{"ts": "2026-10-30T00:00:01.500Z", "ts_ms": 1000900, "type": "speech_start", "participant_id": "spaces/synthetic/devices/101"}
+{"ts": "2026-10-30T00:00:02.000Z", "ts_ms": 1001350, "type": "speech_stop", "participant_id": "spaces/synthetic/devices/101"}
+{"ts": "2026-10-30T00:00:02.100Z", "ts_ms": 1001500, "type": "speech_start", "participant_id": "spaces/synthetic/devices/102"}
+{"ts": "2026-10-30T00:00:02.800Z", "ts_ms": 1001950, "type": "speech_stop", "participant_id": "spaces/synthetic/devices/102"}
+{"ts": "2026-10-30T00:00:01.400Z", "ts_ms": 1001400, "type": "caption", "participant_id": "spaces/synthetic/devices/102", "name": "Sakshi", "text": "hello", "is_final": false, "caption_id": 1, "version": 1, "language": "en-US"}
+{"ts": "2026-10-30T00:00:01.500Z", "ts_ms": 1001500, "type": "caption", "participant_id": "spaces/synthetic/devices/102", "name": "Sakshi", "text": "hello there", "is_final": true, "caption_id": 1, "version": 2, "language": "en-US"}
+{"ts": "2026-10-30T00:00:01.000Z", "ts_ms": 1000950, "type": "caption", "participant_id": "spaces/synthetic/devices/101", "name": "Tushar", "text": "namaste", "is_final": true, "caption_id": 2, "version": 1, "language": "hi-IN"}
+{"ts": "2026-10-30T00:00:01.200Z", "ts_ms": 1001200, "type": "screenshare_start", "participant_id": "spaces/synthetic/devices/101", "name": "Tushar"}
+{"ts": "2026-10-30T00:00:02.200Z", "ts_ms": 1002200, "type": "screenshare_stop", "participant_id": "spaces/synthetic/devices/101", "name": "Tushar"}
+{"ts": "2026-10-30T00:00:03.000Z", "ts_ms": 1003000, "type": "bot_state", "state": "leave_requested", "detail": null}

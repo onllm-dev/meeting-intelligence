@@ -1,0 +1,5 @@
+aiohttp>=3.9,<4
+psutil>=5.9,<8
+selenium>=4.20,<5
+# Real X11 input (XTEST) for the humanized guest join (container only).
+python-xlib>=0.33,<1
